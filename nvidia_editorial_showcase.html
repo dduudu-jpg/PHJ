@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NVIDIA — Architecting Intelligence</title>
+
+    <!-- Google Fonts: Cormorant Garamond (Editorial Serif), Plus Jakarta Sans & Noto Sans KR (Clean Sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Sans+KR:wght@300;400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Tailwind Design Token Configuration (Aurelia Design System) -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        alabaster: '#F7F4EE',
+                        sand: '#EBE5DA',
+                        espresso: '#26221E',
+                        charcoal: '#5C554E',
+                        taupe: '#9A9187',
+                        stoneLine: '#D5CEC3',
+                        terracotta: '#A87454',
+                        terracottaDark: '#8F5F41',
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', '"Noto Sans KR"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Minimal Custom CSS for Organic Blob Clip-Path, Warm Editorial Filter & Scroll Reveal -->
+    <style>
+        /* Organic fluid blob shape matching section 01 in the Aurelia design reference */
+        .mask-organic-blob {
+            border-radius: 46% 54% 49% 51% / 44% 39% 61% 56%;
+            clip-path: url(#organicBlobClip);
+            transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Warm earthy color grading so tech photography harmonizes with the Warm Alabaster palette */
+        .editorial-photo {
+            filter: sepia(22%) saturate(85%) contrast(95%) brightness(96%);
+            transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), filter 0.6s ease;
+        }
+        .group:hover .editorial-photo {
+            transform: scale(1.06);
+            filter: sepia(12%) saturate(95%) contrast(98%) brightness(99%);
+        }
+
+        /* Subtle underline animation for editorial text links */
+        .editorial-link {
+            position: relative;
+            display: inline-block;
+            padding-bottom: 5px;
+        }
+        .editorial-link::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 1px;
+            background-color: #9A9187;
+            transition: background-color 0.3s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            transform-origin: left;
+        }
+        .editorial-link:hover::after {
+            background-color: #26221E;
+            transform: scaleX(1.12);
+        }
+
+        /* Scroll reveal states */
+        .reveal {
+            opacity: 0;
+            transform: translateY(26px);
+            transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="bg-alabaster text-espresso font-sans antialiased selection:bg-terracotta selection:text-alabaster overflow-x-hidden">
+
+    <!-- Hidden SVG definition for the Organic Blob Clip Path (objectBoundingBox for responsive scaling) -->
+    <svg width="0" height="0" class="absolute pointer-events-none" aria-hidden="true">
+        <defs>
+            <clipPath id="organicBlobClip" clipPathUnits="objectBoundingBox">
+                <path d="M0.49,0.03 C0.65,0.01,0.78,0.11,0.84,0.23 C0.91,0.35,0.99,0.47,0.96,0.62 C0.93,0.77,0.82,0.89,0.67,0.94 C0.52,0.99,0.34,0.99,0.20,0.92 C0.07,0.84,0.02,0.70,0.06,0.56 C0.09,0.43,0.02,0.29,0.09,0.17 C0.16,0.06,0.34,0.05,0.49,0.03 Z" />
+            </clipPath>
+        </defs>
+    </svg>
+
+    <!-- ===================================================================== -->
+    <!-- 1. NAVIGATION HEADER                                                  -->
+    <!-- ===================================================================== -->
+    <header class="sticky top-0 z-40 bg-alabaster/90 backdrop-blur-md transition-all duration-300">
+        <div class="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-16 py-6 flex items-center justify-between">
+            <!-- Brand Wordmark -->
+            <a href="#hero" class="group flex flex-col focus:outline-none">
+                <span class="text-sm sm:text-base font-medium tracking-[0.32em] text-espresso uppercase">
+                    NVIDIA
+                </span>
+                <span class="text-[8px] sm:text-[9px] tracking-[0.24em] text-taupe uppercase mt-0.5" data-i18n="brandSub">
+                    ARCHITECTING INTELLIGENCE
+                </span>
+            </a>
+
+            <!-- Right Controls: Language Switcher & Minimalist 3-Line Hamburger -->
+            <div class="flex items-center gap-5 sm:gap-7">
+                <!-- Language Toggle (EN / KR) for seamless presentations -->
+                <button
+                    id="langToggleBtn"
+                    type="button"
+                    class="px-3 py-1.5 rounded-full border border-stoneLine text-[10px] tracking-[0.18em] uppercase text-charcoal hover:border-espresso hover:text-espresso transition-colors cursor-pointer"
+                    aria-label="Toggle Language"
+                >
+                    KR
+                </button>
+
+                <!-- Minimal 3-line Hamburger Menu Button -->
+                <button
+                    id="menuOpenBtn"
+                    type="button"
+                    class="p-2 -mr-2 text-espresso hover:text-terracotta transition-colors focus:outline-none cursor-pointer"
+                    aria-label="Open Navigation Menu"
+                >
+                    <svg class="w-7 h-5" viewBox="0 0 28 18" fill="none" stroke="currentColor" stroke-width="1.25">
+                        <line x1="0" y1="2" x2="28" y2="2" />
+                        <line x1="0" y1="9" x2="28" y2="9" />
+                        <line x1="0" y1="16" x2="28" y2="16" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- FULLSCREEN OVERLAY MENU                                               -->
+    <!-- ===================================================================== -->
+    <div id="overlayMenu" class="fixed inset-0 z-50 bg-espresso text-alabaster opacity-0 pointer-events-none transition-opacity duration-500 flex flex-col justify-between px-6 sm:px-12 lg:px-20 py-8">
+        <!-- Menu Top Bar -->
+        <div class="max-w-[1380px] w-full mx-auto flex items-center justify-between">
+            <div class="flex flex-col">
+                <span class="text-base font-medium tracking-[0.32em] uppercase">NVIDIA</span>
+                <span class="text-[9px] tracking-[0.24em] text-taupe uppercase mt-0.5">EDITORIAL ARCHIVE</span>
+            </div>
+            <button
+                id="menuCloseBtn"
+                type="button"
+                class="p-3 rounded-full border border-alabaster/20 hover:border-terracotta hover:text-terracotta transition-colors cursor-pointer"
+                aria-label="Close Navigation Menu"
+            >
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M6 6L18 18M18 6L6 18" stroke-linecap="round" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Menu Links -->
+        <nav class="max-w-[1380px] w-full mx-auto my-auto py-10 flex flex-col gap-5 sm:gap-7">
+            <a href="#hero" class="menu-link font-serif text-4xl sm:text-6xl lg:text-7xl hover:italic hover:text-terracotta transition-all flex items-baseline gap-4">
+                <span class="font-sans text-xs tracking-[0.2em] text-taupe">00</span>
+                <span data-i18n="navHome">Overview</span>
+            </a>
+            <a href="#pillars" class="menu-link font-serif text-4xl sm:text-6xl lg:text-7xl hover:italic hover:text-terracotta transition-all flex items-baseline gap-4">
+                <span class="font-sans text-xs tracking-[0.2em] text-taupe">01</span>
+                <span data-i18n="navAi">AI &amp; Data Center</span>
+            </a>
+            <a href="#pillars" class="menu-link font-serif text-4xl sm:text-6xl lg:text-7xl hover:italic hover:text-terracotta transition-all flex items-baseline gap-4">
+                <span class="font-sans text-xs tracking-[0.2em] text-taupe">02</span>
+                <span data-i18n="navRtx">GeForce RTX &amp; Graphics</span>
+            </a>
+            <a href="#vision" class="menu-link font-serif text-4xl sm:text-6xl lg:text-7xl hover:italic hover:text-terracotta transition-all flex items-baseline gap-4">
+                <span class="font-sans text-xs tracking-[0.2em] text-taupe">03</span>
+                <span data-i18n="navVision">Vision &amp; Philosophy</span>
+            </a>
+        </nav>
+
+        <!-- Menu Footer Info -->
+        <div class="max-w-[1380px] w-full mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-t border-alabaster/15 pt-6 text-[10px] tracking-[0.2em] uppercase text-taupe">
+            <span data-i18n="menuCredit">DESIGNED BY HIGH SCHOOL 1ST GRADE STUDENT</span>
+            <span>AURELIA ORGANIC EDITORIAL SYSTEM</span>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN CONTENT                                                          -->
+    <!-- ===================================================================== -->
+    <main>
+
+        <!-- ================================================================= -->
+        <!-- 2. HERO SECTION (#F7F4EE)                                         -->
+        <!-- ================================================================= -->
+        <section id="hero" class="relative pt-6 pb-20 sm:pt-10 sm:pb-28 lg:pb-36">
+            <div class="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-16">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-start">
+
+                    <!-- Hero Left Column: Typography, Copy, CTA & Computing Power Gauge -->
+                    <div class="lg:col-span-5 flex flex-col justify-between lg:min-h-[640px] pt-2 lg:pt-8 z-10">
+                        <div>
+                            <!-- Large Editorial Serif Headline -->
+                            <h1 class="font-serif text-5xl sm:text-6xl xl:text-[74px] leading-[1.06] tracking-[-0.02em] text-espresso font-normal reveal" data-i18n="heroTitle">
+                                We architect<br>
+                                <em class="italic font-normal">silicon</em> that<br>
+                                powers <em class="italic font-normal">tomorrow.</em>
+                            </h1>
+
+                            <!-- Eyebrow Subtitle -->
+                            <p class="mt-8 sm:mt-10 text-[10px] sm:text-[11px] font-medium tracking-[0.18em] uppercase text-espresso/80 reveal" style="transition-delay: 100ms;" data-i18n="heroEyebrow">
+                                AI COMPUTING. GRAPHICS. OMNIVERSE.
+                            </p>
+
+                            <!-- Editorial Intro Copy -->
+                            <p class="mt-4 max-w-sm text-[13px] sm:text-[14px] leading-[1.7] text-charcoal font-light reveal" style="transition-delay: 180ms;" data-i18n="heroDesc">
+                                Pioneering accelerated computing with a focus on architectural elegance, raw performance, and boundless human imagination.
+                            </p>
+
+                            <!-- Minimalist Underline CTA -->
+                            <div class="mt-8 reveal" style="transition-delay: 240ms;">
+                                <button
+                                    type="button"
+                                    onclick="openSpecModal('architecture')"
+                                    class="editorial-link text-[10px] sm:text-[11px] font-medium tracking-[0.2em] uppercase text-espresso cursor-pointer"
+                                    data-i18n="heroCta"
+                                >
+                                    EXPLORE ARCHITECTURE
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Bottom-Left Performance Indicator (Mirrors "Loading Experience 68%") -->
+                        <div class="mt-16 lg:mt-24 max-w-[200px] reveal" style="transition-delay: 300ms;">
+                            <p class="text-[10px] tracking-[0.12em] text-taupe mb-1" data-i18n="metricLabel">
+                                Computing Power
+                            </p>
+                            <div class="flex items-baseline gap-1">
+                                <span id="powerCounter" class="font-serif text-3xl sm:text-4xl text-espresso leading-none">0</span>
+                                <span class="font-serif text-2xl text-espresso">%</span>
+                            </div>
+                            <!-- Ultra-thin Progress Track -->
+                            <div class="mt-3 w-full h-[2px] bg-stoneLine rounded-full overflow-hidden">
+                                <div id="powerBar" class="h-full bg-espresso transition-all duration-1000 ease-out" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hero Right Column: Tall Arch + Overlapping Pill + Circular Terracotta CTA -->
+                    <div class="lg:col-span-7 relative flex flex-col items-end">
+                        <div class="relative w-full max-w-[600px] ml-auto">
+
+                            <!-- Tall Arch Main Image (Supercomputer / Architectural Silicon Light) -->
+                            <div class="group relative w-[86%] sm:w-[80%] ml-auto aspect-[3/4] rounded-t-[999px] overflow-hidden bg-sand shadow-sm reveal">
+                                <img
+                                    src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1000&q=85"
+                                    alt="NVIDIA Silicon Architecture Macro"
+                                    class="editorial-photo w-full h-full object-cover"
+                                    onerror="this.onerror=null; this.src='https://placehold.co/800x1060/EBE5DA/5C554E?text=NVIDIA+SILICON+ARCH';"
+                                >
+                                <!-- Subtle warm inner vignette -->
+                                <div class="absolute inset-0 bg-gradient-to-t from-espresso/20 via-transparent to-transparent pointer-events-none"></div>
+                            </div>
+
+                            <!-- Overlapping Vertical Pill / Oval Sub-Image -->
+                            <div class="group absolute left-0 sm:left-2 bottom-10 sm:bottom-14 w-[44%] sm:w-[40%] aspect-[2/3] rounded-full overflow-hidden border-[5px] sm:border-[6px] border-alabaster bg-sand shadow-md z-10 reveal" style="transition-delay: 200ms;">
+                                <img
+                                    src="https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=800&q=85"
+                                    alt="Geometric Neural Network Simulation"
+                                    class="editorial-photo w-full h-full object-cover"
+                                    onerror="this.onerror=null; this.src='https://placehold.co/500x750/D5CEC3/26221E?text=NEURAL+CORE';"
+                                >
+                            </div>
+                        </div>
+
+                        <!-- Right Bottom Micro-Slogan & Circular Terracotta 'DISCOVER' Button -->
+                        <div class="mt-10 sm:mt-8 w-full max-w-[440px] ml-auto flex items-center justify-end gap-6 sm:gap-10 reveal" style="transition-delay: 280ms;">
+                            <p class="text-[9px] sm:text-[10px] leading-[1.7] tracking-[0.16em] uppercase text-charcoal max-w-[175px] text-left" data-i18n="heroMicroSlogan">
+                                SILICON THAT TELLS STORIES OF SPEED AND IMAGINATION.
+                            </p>
+
+                            <!-- Circular Terracotta Clay CTA Button -->
+                            <a
+                                href="#pillars"
+                                class="group flex-shrink-0 w-[84px] h-[84px] sm:w-[96px] sm:h-[96px] rounded-full bg-terracotta hover:bg-terracottaDark text-alabaster flex flex-col items-center justify-center gap-1 shadow-md hover:shadow-lg transform hover:scale-105 transition-all duration-300"
+                                aria-label="Discover Core Pillars"
+                            >
+                                <span class="text-[9px] sm:text-[10px] tracking-[0.22em] uppercase font-medium" data-i18n="discoverBtn">
+                                    DISCOVER
+                                </span>
+                                <span class="text-xs transform group-hover:translate-y-1 transition-transform duration-300">↓</span>
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- 3. CORE PILLARS SECTION (Soft Sand #EBE5DA)                       -->
+        <!-- ================================================================= -->
+        <section id="pillars" class="bg-sand py-20 sm:py-28 lg:py-32">
+            <div class="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-16">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-14 items-center">
+
+                    <!-- 01 — AI & DATA CENTER (Text + Organic Blob Image) -->
+                    <article class="grid grid-cols-1 sm:grid-cols-12 gap-8 items-center reveal">
+                        <!-- Text Block -->
+                        <div class="sm:col-span-5 flex flex-col">
+                            <!-- Project Index 01 + Horizontal Rule -->
+                            <div class="flex items-center gap-4 mb-6">
+                                <span class="font-serif text-3xl sm:text-4xl text-espresso leading-none">01</span>
+                                <span class="h-[1px] flex-grow bg-taupe/50 max-w-[80px]"></span>
+                            </div>
+
+                            <h2 class="text-[11px] font-medium tracking-[0.18em] uppercase text-espresso mb-3" data-i18n="pillar1Title">
+                                AI &amp; DATA CENTER
+                            </h2>
+
+                            <p class="text-[13px] leading-[1.7] text-charcoal font-light mb-7" data-i18n="pillar1Desc">
+                                Blackwell and Hopper architectures crafted to power the next industrial revolution of generative AI and sovereign supercomputing.
+                            </p>
+
+                            <div>
+                                <button
+                                    type="button"
+                                    onclick="openSpecModal('datacenter')"
+                                    class="editorial-link text-[10px] font-medium tracking-[0.2em] uppercase text-espresso cursor-pointer"
+                                    data-i18n="pillar1Cta"
+                                >
+                                    VIEW PLATFORM
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Organic Blob Image Mask -->
+                        <div class="sm:col-span-7 flex justify-center">
+                            <div
+                                onclick="openSpecModal('datacenter')"
+                                class="group cursor-pointer w-full max-w-[330px] aspect-square mask-organic-blob overflow-hidden bg-alabaster shadow-sm"
+                                title="View AI & Data Center Details"
+                            >
+                                <img
+                                    src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=900&q=85"
+                                    alt="NVIDIA AI Data Center Infrastructure"
+                                    class="editorial-photo w-full h-full object-cover"
+                                    onerror="this.onerror=null; this.src='https://placehold.co/600x600/D5CEC3/26221E?text=AI+DATA+CENTER';"
+                                >
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- 02 — GEFORCE RTX & GRAPHICS (Text + Perfect Circle Image) -->
+                    <article class="grid grid-cols-1 sm:grid-cols-12 gap-8 items-center reveal" style="transition-delay: 140ms;">
+                        <!-- Text Block -->
+                        <div class="sm:col-span-5 flex flex-col">
+                            <!-- Project Index 02 + Horizontal Rule -->
+                            <div class="flex items-center gap-4 mb-6">
+                                <span class="font-serif text-3xl sm:text-4xl text-espresso leading-none">02</span>
+                                <span class="h-[1px] flex-grow bg-taupe/50 max-w-[80px]"></span>
+                            </div>
+
+                            <h2 class="text-[11px] font-medium tracking-[0.18em] uppercase text-espresso mb-3" data-i18n="pillar2Title">
+                                GEFORCE RTX &amp; GRAPHICS
+                            </h2>
+
+                            <p class="text-[13px] leading-[1.7] text-charcoal font-light mb-7" data-i18n="pillar2Desc">
+                                Real-time ray tracing and neural rendering technologies that elevate creative workflows and redefine photorealism in gaming.
+                            </p>
+
+                            <div>
+                                <button
+                                    type="button"
+                                    onclick="openSpecModal('geforce')"
+                                    class="editorial-link text-[10px] font-medium tracking-[0.2em] uppercase text-espresso cursor-pointer"
+                                    data-i18n="pillar2Cta"
+                                >
+                                    VIEW GPUS
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Perfect Circle Image Mask -->
+                        <div class="sm:col-span-7 flex justify-center">
+                            <div
+                                onclick="openSpecModal('geforce')"
+                                class="group cursor-pointer w-full max-w-[310px] aspect-square rounded-full overflow-hidden bg-alabaster shadow-sm"
+                                title="View GeForce RTX Details"
+                            >
+                                <img
+                                    src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=900&q=85"
+                                    alt="Ray Traced Sculptural Light Rendering"
+                                    class="editorial-photo w-full h-full object-cover"
+                                    onerror="this.onerror=null; this.src='https://placehold.co/600x600/D5CEC3/26221E?text=GEFORCE+RTX';"
+                                >
+                            </div>
+                        </div>
+                    </article>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- 4. VISION & PHILOSOPHY SECTION (#F7F4EE)                          -->
+        <!-- ================================================================= -->
+        <section id="vision" class="py-24 sm:py-32 lg:py-36 bg-alabaster">
+            <div class="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-16">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+
+                    <!-- Left Text Block -->
+                    <div class="lg:col-span-5 reveal">
+                        <h2 class="font-serif text-4xl sm:text-5xl xl:text-[58px] leading-[1.1] tracking-[-0.01em] text-espresso font-normal" data-i18n="visionTitle">
+                            Timeless silicon.<br>
+                            <em class="italic font-normal">Modern</em><br>
+                            intelligence.
+                        </h2>
+
+                        <p class="mt-7 max-w-sm text-[13px] sm:text-[14px] leading-[1.75] text-charcoal font-light" data-i18n="visionDesc">
+                            Our philosophy is unified, full-stack, and rooted in the belief that pairing visionary GPU hardware with the CUDA software ecosystem has the power to transform science, art, and everyday life.
+                        </p>
+
+                        <div class="mt-9">
+                            <button
+                                type="button"
+                                onclick="openSpecModal('vision')"
+                                class="editorial-link text-[10px] sm:text-[11px] font-medium tracking-[0.2em] uppercase text-espresso cursor-pointer"
+                                data-i18n="visionCta"
+                            >
+                                ABOUT NVIDIA
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right Dome Arch Image -->
+                    <div class="lg:col-span-7 flex justify-center lg:justify-end reveal" style="transition-delay: 140ms;">
+                        <div class="group w-full max-w-[560px] aspect-[5/4] rounded-t-[999px] overflow-hidden bg-sand shadow-sm">
+                            <img
+                                src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1100&q=85"
+                                alt="Minimalist Architectural Future Campus"
+                                class="editorial-photo w-full h-full object-cover"
+                                onerror="this.onerror=null; this.src='https://placehold.co/900x720/EBE5DA/5C554E?text=NVIDIA+VISION';"
+                            >
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- 5. MINIMAL EDITORIAL FOOTER                                           -->
+    <!-- ===================================================================== -->
+    <footer class="bg-alabaster pt-8 pb-12">
+        <div class="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-16">
+            <div class="border-t border-stoneLine/70 pt-8 flex flex-col md:flex-row items-center justify-between gap-6 text-[10px] tracking-[0.2em] uppercase text-taupe">
+                <!-- Left Copyright -->
+                <p class="text-center md:text-left">
+                    &copy; 2026 NVIDIA SHOWCASE PROJECT
+                </p>
+
+                <!-- Center Social Links -->
+                <div class="flex items-center gap-7 sm:gap-10">
+                    <a href="https://www.youtube.com/@NVIDIA" target="_blank" rel="noopener noreferrer" class="hover:text-espresso transition-colors">YOUTUBE</a>
+                    <a href="https://github.com/NVIDIA" target="_blank" rel="noopener noreferrer" class="hover:text-espresso transition-colors">GITHUB</a>
+                    <a href="https://x.com/nvidia" target="_blank" rel="noopener noreferrer" class="hover:text-espresso transition-colors">X</a>
+                </div>
+
+                <!-- Right Student Credit -->
+                <p class="text-center md:text-right text-charcoal" data-i18n="footerCredit">
+                    HIGH SCHOOL 1ST GRADE PORTFOLIO
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- INTERACTIVE EDITORIAL DETAIL MODAL (Replaces alert() with Luxury UI)  -->
+    <!-- ===================================================================== -->
+    <div id="specModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-espresso/55 backdrop-blur-sm transition-opacity duration-300 opacity-0">
+        <div id="specModalCard" class="relative w-full max-w-xl bg-alabaster text-espresso rounded-2xl shadow-2xl border border-stoneLine p-7 sm:p-10 transform scale-95 transition-transform duration-300 max-h-[90vh] overflow-y-auto">
+            <!-- Close Button -->
+            <button
+                type="button"
+                onclick="closeSpecModal()"
+                class="absolute top-6 right-6 w-9 h-9 rounded-full border border-stoneLine flex items-center justify-center text-charcoal hover:border-espresso hover:text-espresso transition-colors cursor-pointer"
+                aria-label="Close Details"
+            >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M6 6L18 18M18 6L6 18" stroke-linecap="round" />
+                </svg>
+            </button>
+
+            <!-- Dynamic Modal Content -->
+            <span id="modalEyebrow" class="block text-[10px] tracking-[0.22em] uppercase text-terracotta font-medium mb-2">
+                ARCHITECTURE
+            </span>
+            <h3 id="modalTitle" class="font-serif text-3xl sm:text-4xl text-espresso leading-tight mb-5">
+                Title
+            </h3>
+            <p id="modalBody" class="text-[13.5px] sm:text-[14px] leading-[1.8] text-charcoal font-light mb-7">
+                Description
+            </p>
+
+            <!-- Structured Key Highlights -->
+            <div id="modalSpecs" class="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-stoneLine pt-6 mb-7">
+                <!-- Populated dynamically via JS -->
+            </div>
+
+            <div class="flex justify-end">
+                <button
+                    type="button"
+                    onclick="closeSpecModal()"
+                    class="px-6 py-2.5 rounded-full bg-espresso text-alabaster text-[10px] tracking-[0.2em] uppercase hover:bg-terracotta transition-colors cursor-pointer"
+                    data-i18n="modalClose"
+                >
+                    CLOSE ARCHIVE
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT: Interactions, Counter Animation, Modals & i18n            -->
+    <!-- ===================================================================== -->
+    <script>
+        // Current active language ('en' matches the Aurelia magazine aesthetic by default; 'kr' for Korean presentation)
+        let currentLang = 'en';
+
+        // Translation Dictionary (English & Korean)
+        const i18nData = {
+            en: {
+                brandSub: 'ARCHITECTING INTELLIGENCE',
+                navHome: 'Overview',
+                navAi: 'AI & Data Center',
+                navRtx: 'GeForce RTX & Graphics',
+                navVision: 'Vision & Philosophy',
+                menuCredit: 'DESIGNED BY HIGH SCHOOL 1ST GRADE STUDENT',
+                heroTitle: 'We architect<br><em class="italic font-normal">silicon</em> that<br>powers <em class="italic font-normal">tomorrow.</em>',
+                heroEyebrow: 'AI COMPUTING. GRAPHICS. OMNIVERSE.',
+                heroDesc: 'Pioneering accelerated computing with a focus on architectural elegance, raw performance, and boundless human imagination.',
+                heroCta: 'EXPLORE ARCHITECTURE',
+                metricLabel: 'Computing Power',
+                heroMicroSlogan: 'SILICON THAT TELLS STORIES OF SPEED AND IMAGINATION.',
+                discoverBtn: 'DISCOVER',
+                pillar1Title: 'AI & DATA CENTER',
+                pillar1Desc: 'Blackwell and Hopper architectures crafted to power the next industrial revolution of generative AI and sovereign supercomputing.',
+                pillar1Cta: 'VIEW PLATFORM',
+                pillar2Title: 'GEFORCE RTX & GRAPHICS',
+                pillar2Desc: 'Real-time ray tracing and neural rendering technologies that elevate creative workflows and redefine photorealism in gaming.',
+                pillar2Cta: 'VIEW GPUS',
+                visionTitle: 'Timeless silicon.<br><em class="italic font-normal">Modern</em><br>intelligence.',
+                visionDesc: 'Our philosophy is unified, full-stack, and rooted in the belief that pairing visionary GPU hardware with the CUDA software ecosystem has the power to transform science, art, and everyday life.',
+                visionCta: 'ABOUT NVIDIA',
+                footerCredit: 'HIGH SCHOOL 1ST GRADE PORTFOLIO',
+                modalClose: 'CLOSE ARCHIVE'
+            },
+            kr: {
+                brandSub: '지능을 설계하는 아키텍처',
+                navHome: '오버뷰',
+                navAi: 'AI & 데이터센터',
+                navRtx: '지포스 RTX & 그래픽스',
+                navVision: '비전 & 철학',
+                menuCredit: '고등학교 1학년 웹 디자인 프로젝트',
+                heroTitle: '내일을 움직이는<br><em class="italic font-normal">실리콘</em>의 미학을<br>설계합니다.',
+                heroEyebrow: 'AI 컴퓨팅 · 그래픽스 · 옴니버스',
+                heroDesc: '압도적인 연산 성능과 에너지 효율, 그리고 인간의 상상력을 결합하여 가속 컴퓨팅의 새로운 시대를 여는 엔비디아의 기술을 소개합니다.',
+                heroCta: '아키텍처 살펴보기',
+                metricLabel: '가속 컴퓨팅 지수',
+                heroMicroSlogan: '속도와 상상력의 이야기를 담아내는 실리콘 아키텍처.',
+                discoverBtn: '탐색하기',
+                pillar1Title: 'AI & 데이터센터',
+                pillar1Desc: '생성형 AI와 차세대 슈퍼컴퓨팅 산업 혁명을 이끄는 블랙웰(Blackwell) 및 호퍼(Hopper) 아키텍처 플랫폼입니다.',
+                pillar1Cta: '플랫폼 보기',
+                pillar2Title: '지포스 RTX & 그래픽스',
+                pillar2Desc: '실시간 레이 트레이싱과 뉴럴 렌더링 기술로 게이밍과 크리에이티브 작업의 사실감을 극대화합니다.',
+                pillar2Cta: 'GPU 라인업 보기',
+                visionTitle: '시대를 초월한 실리콘.<br><em class="italic font-normal">현대적</em> 지능의<br>완성.',
+                visionDesc: '하드웨어 GPU와 CUDA 소프트웨어 생태계를 하나로 결합하는 풀스택 혁신을 통해, 과학과 예술 그리고 일상의 모든 영역을 변화시킵니다.',
+                visionCta: '엔비디아 스토리',
+                footerCredit: '고1 학생 포트폴리오 쇼케이스',
+                modalClose: '닫기'
+            }
+        };
+
+        // Modal Content Dictionary for Interactive Showcase
+        const modalContent = {
+            architecture: {
+                en: {
+                    eyebrow: 'GPU ARCHITECTURE',
+                    title: 'From Parallel Graphics to AI Superchips',
+                    body: 'Unlike traditional CPUs designed for sequential tasks, NVIDIA GPUs orchestrate thousands of lightweight cores in parallel. This architectural shift unlocked real-time 3D rendering, deep learning training, and modern generative AI.',
+                    specs: [
+                        { label: 'Core Engine', value: 'Blackwell & Rubin Generations' },
+                        { label: 'Software Stack', value: 'CUDA Parallel Computing Platform' },
+                        { label: 'Interconnect', value: '5th-Gen NVLink High Bandwidth' },
+                        { label: 'Precision', value: 'FP4 / FP8 Transformer Engine' }
+                    ]
+                },
+                kr: {
+                    eyebrow: 'GPU 아키텍처',
+                    title: '병렬 그래픽에서 AI 슈퍼칩으로',
+                    body: '순차적 연산에 집중하는 기존 CPU와 달리, 엔비디아 GPU는 수천 개의 코어가 동시에 계산을 처리하는 병렬 아키텍처를 채택했습니다. 이 구조적 혁신은 실시간 3D 그래픽을 넘어 딥러닝과 생성형 AI 시대를 열었습니다.',
+                    specs: [
+                        { label: '핵심 아키텍처', value: '블랙웰(Blackwell) & 루빈 세대' },
+                        { label: '소프트웨어 생태계', value: 'CUDA 병렬 컴퓨팅 플랫폼' },
+                        { label: '초고속 연결', value: '5세대 NVLink 대역폭' },
+                        { label: 'AI 연산 엔진', value: 'FP4 / FP8 트랜스포머 엔진' }
+                    ]
+                }
+            },
+            datacenter: {
+                en: {
+                    eyebrow: '01 — AI & DATA CENTER',
+                    title: 'NVIDIA Blackwell & AI Factories',
+                    body: 'Built with over 208 billion transistors, the Blackwell architecture turns data centers into "AI Factories"—enabling trillion-parameter models to train and reason with dramatically lower energy consumption.',
+                    specs: [
+                        { label: 'Transistor Count', value: '208 Billion (Dual-Reticle Die)' },
+                        { label: 'System Scale', value: 'GB200 NVL72 Rack-Scale' },
+                        { label: 'Primary Use', value: 'LLM Training & Agentic AI' },
+                        { label: 'Efficiency', value: 'Up to 25x Lower Cost & Energy' }
+                    ]
+                },
+                kr: {
+                    eyebrow: '01 — AI & 데이터센터',
+                    title: '블랙웰(Blackwell)과 AI 팩토리',
+                    body: '2,080억 개 이상의 트랜지스터를 집적한 블랙웰 아키텍처는 데이터센터를 지능을 생산하는 "AI 팩토리"로 변화시킵니다. 수조 개 매개변수를 가진 거대 AI 모델을 훨씬 적은 전력으로 학습하고 추론합니다.',
+                    specs: [
+                        { label: '트랜지스터 수', value: '2,080억 개 (듀얼 다이 결합)' },
+                        { label: '시스템 구성', value: 'GB200 NVL72 랙 스케일' },
+                        { label: '주요 활용', value: '초거대 AI 학습 및 추론' },
+                        { label: '에너지 효율', value: '기존 대비 최대 25배 전력 절감' }
+                    ]
+                }
+            },
+            geforce: {
+                en: {
+                    eyebrow: '02 — GEFORCE RTX & GRAPHICS',
+                    title: 'Neural Rendering & Ray Tracing',
+                    body: 'GeForce RTX GPUs simulate the physical behavior of light in real time while AI Tensor Cores multiply frame rates through DLSS—empowering both gamers and 3D digital artists.',
+                    specs: [
+                        { label: 'Lighting Engine', value: 'Dedicated RT Cores (Full Ray Tracing)' },
+                        { label: 'AI Upscaling', value: 'DLSS Multi-Frame Generation' },
+                        { label: 'Creators', value: 'NVIDIA Studio & Broadcast' },
+                        { label: 'Latency Tech', value: 'NVIDIA Reflex Ultra-Low Latency' }
+                    ]
+                },
+                kr: {
+                    eyebrow: '02 — 지포스 RTX & 그래픽스',
+                    title: '뉴럴 렌더링과 실시간 레이 트레이싱',
+                    body: '지포스 RTX GPU는 현실 세계의 빛 반사와 굴절을 실시간으로 계산하는 RT 코어와, AI로 고해상도 프레임을 생성하는 텐서 코어(DLSS)를 결합해 게이머와 3D 아티스트에게 압도적인 시각 경험을 제공합니다.',
+                    specs: [
+                        { label: '광원 엔진', value: '전용 RT 코어 (풀 레이 트레이싱)' },
+                        { label: 'AI 프레임 생성', value: 'DLSS 뉴럴 업스케일링' },
+                        { label: '크리에이터 지원', value: 'NVIDIA Studio 가속 워크플로우' },
+                        { label: '반응 속도', value: 'NVIDIA Reflex 초저지연 기술' }
+                    ]
+                }
+            },
+            vision: {
+                en: {
+                    eyebrow: 'PHILOSOPHY & FUTURE',
+                    title: 'Physical AI, Omniverse & Robotics',
+                    body: 'Founded in 1993 by Jensen Huang, Chris Malachowsky, and Curtis Priem, NVIDIA now extends intelligence beyond screens into the physical world through Omniverse digital twins and humanoid robotics (Project GR00T).',
+                    specs: [
+                        { label: 'Founded', value: '1993, Santa Clara, California' },
+                        { label: 'Digital Twins', value: 'NVIDIA Omniverse Platform' },
+                        { label: 'Robotics AI', value: 'Isaac Platform & Project GR00T' },
+                        { label: 'Autonomous Tech', value: 'NVIDIA DRIVE Automotive AI' }
+                    ]
+                },
+                kr: {
+                    eyebrow: '비전 & 철학',
+                    title: '피지컬 AI, 옴니버스 그리고 로보틱스',
+                    body: '1993년 젠슨 황과 공동 창업자들이 설립한 엔비디아는 이제 화면 속 AI를 넘어, 옴니버스(Omniverse) 디지털 트윈과 휴머노이드 로봇 플랫폼(Project GR00T)을 통해 물리적 세계를 이해하는 피지컬 AI 시대를 개척하고 있습니다.',
+                    specs: [
+                        { label: '설립 연도', value: '1993년, 미국 캘리포니아 산타클라라' },
+                        { label: '가상 시뮬레이션', value: 'NVIDIA 옴니버스(Omniverse)' },
+                        { label: '로보틱스 AI', value: 'Isaac 플랫폼 & 프로젝트 GR00T' },
+                        { label: '자율주행 기술', value: 'NVIDIA DRIVE 오토모티브 AI' }
+                    ]
+                }
+            }
+        };
+
+        /**
+         * Updates all DOM elements with `data-i18n` attributes to match `currentLang`
+         */
+        function applyLanguage(lang) {
+            try {
+                currentLang = lang;
+                const dict = i18nData[lang];
+                document.querySelectorAll('[data-i18n]').forEach((el) => {
+                    const key = el.getAttribute('data-i18n');
+                    if (dict[key]) {
+                        el.innerHTML = dict[key];
+                    }
+                });
+                const toggleBtn = document.getElementById('langToggleBtn');
+                if (toggleBtn) {
+                    toggleBtn.textContent = lang === 'en' ? 'KR' : 'EN';
+                }
+            } catch (err) {
+                console.error('Language update error:', err);
+            }
+        }
+
+        /**
+         * Opens the editorial detail modal for a given topic key
+         */
+        function openSpecModal(topicKey) {
+            try {
+                const data = modalContent[topicKey]?.[currentLang];
+                if (!data) return;
+
+                document.getElementById('modalEyebrow').textContent = data.eyebrow;
+                document.getElementById('modalTitle').textContent = data.title;
+                document.getElementById('modalBody').textContent = data.body;
+
+                const specsContainer = document.getElementById('modalSpecs');
+                specsContainer.innerHTML = data.specs.map(item => `
+                    <div class="bg-sand/70 rounded-xl p-3.5 border border-stoneLine/60">
+                        <span class="block text-[9px] tracking-[0.18em] uppercase text-taupe mb-1">${item.label}</span>
+                        <span class="text-xs sm:text-[13px] font-medium text-espresso">${item.value}</span>
+                    </div>
+                `).join('');
+
+                const modal = document.getElementById('specModal');
+                const card = document.getElementById('specModalCard');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+
+                // Trigger smooth CSS entrance
+                requestAnimationFrame(() => {
+                    modal.classList.remove('opacity-0');
+                    card.classList.remove('scale-95');
+                    card.classList.add('scale-100');
+                });
+                document.body.style.overflow = 'hidden';
+            } catch (err) {
+                console.error('Modal open error:', err);
+            }
+        }
+
+        /**
+         * Closes the editorial detail modal smoothly
+         */
+        function closeSpecModal() {
+            const modal = document.getElementById('specModal');
+            const card = document.getElementById('specModalCard');
+            modal.classList.add('opacity-0');
+            card.classList.remove('scale-100');
+            card.classList.add('scale-95');
+
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                document.body.style.overflow = '';
+            }, 280);
+        }
+
+        /**
+         * Animates the Hero Computing Power indicator (0% -> 99%)
+         */
+        function animatePowerGauge() {
+            const counterEl = document.getElementById('powerCounter');
+            const barEl = document.getElementById('powerBar');
+            if (!counterEl || !barEl) return;
+
+            const target = 99;
+            const duration = 1500;
+            const startTime = performance.now();
+
+            // Animate progress bar width
+            setTimeout(() => {
+                barEl.style.width = target + '%';
+            }, 120);
+
+            function update(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                // Ease out cubic
+                const eased = 1 - Math.pow(1 - progress, 3);
+                counterEl.textContent = Math.floor(eased * target);
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                } else {
+                    counterEl.textContent = target;
+                }
+            }
+            requestAnimationFrame(update);
+        }
+
+        /**
+         * Initializes event listeners, scroll reveal observer, and startup animations
+         */
+        window.addEventListener('DOMContentLoaded', () => {
+            // 1. Language Switcher
+            const langBtn = document.getElementById('langToggleBtn');
+            if (langBtn) {
+                langBtn.addEventListener('click', () => {
+                    applyLanguage(currentLang === 'en' ? 'kr' : 'en');
+                });
+            }
+
+            // 2. Fullscreen Overlay Menu Controls
+            const menuOverlay = document.getElementById('overlayMenu');
+            const menuOpenBtn = document.getElementById('menuOpenBtn');
+            const menuCloseBtn = document.getElementById('menuCloseBtn');
+
+            const toggleMenu = (open) => {
+                if (open) {
+                    menuOverlay.classList.remove('opacity-0', 'pointer-events-none');
+                    document.body.style.overflow = 'hidden';
+                } else {
+                    menuOverlay.classList.add('opacity-0', 'pointer-events-none');
+                    document.body.style.overflow = '';
+                }
+            };
+
+            if (menuOpenBtn) menuOpenBtn.addEventListener('click', () => toggleMenu(true));
+            if (menuCloseBtn) menuCloseBtn.addEventListener('click', () => toggleMenu(false));
+            document.querySelectorAll('.menu-link').forEach(link => {
+                link.addEventListener('click', () => toggleMenu(false));
+            });
+
+            // 3. Close Modal on Backdrop Click or ESC key
+            const specModal = document.getElementById('specModal');
+            if (specModal) {
+                specModal.addEventListener('click', (e) => {
+                    if (e.target === specModal) closeSpecModal();
+                });
+            }
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeSpecModal();
+                    toggleMenu(false);
+                }
+            });
+
+            // 4. Scroll Reveal Animation via IntersectionObserver
+            const revealElements = document.querySelectorAll('.reveal');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12 });
+
+            revealElements.forEach(el => observer.observe(el));
+
+            // 5. Start Hero Power Counter Animation
+            animatePowerGauge();
+        });
+    </script>
+</body>
+</html>
